@@ -1,0 +1,24 @@
+
+#ifndef CRAWL_ENGINE_KEYS_H
+#define CRAWL_ENGINE_KEYS_H
+
+enum CrawlKey {
+	CRAWL_KEY_NONE = 0,
+
+	// Control keys' names
+	CRAWL_KEY_ENTER = '\n',
+	CRAWL_KEY_SPACE = ' ',
+	CRAWL_KEY_ESC   = 27,
+
+	// Special keys (Offset is 256)
+	CRAWL_KEY_UP = 256,
+	CRAWL_KEY_DOWN,
+	CRAWL_KEY_LEFT,
+	CRAWL_KEY_RIGHT,
+	CRAWL_KEY_BACKSPACE,
+	CRAWL_KEY_TAB,
+	CRAWL_KEY_RESIZE,
+	CRAWL_KEY_UNKNOWN
+};
+
+#endif /* CRAWL_ENGINE_KEYS_H */
