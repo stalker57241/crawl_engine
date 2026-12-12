@@ -8,7 +8,6 @@ struct SystemNode {
 	struct SystemNode* next;
 	int stageidx;
 	struct Query query;
-	component_t* req;
 	component_t count;
 	system_fn fn;
 	void* payload;
@@ -47,7 +46,6 @@ int systemRegister(struct System system, void* payload) {
 	node->fn = system.fn;
 	node->payload = payload;
 	node->count = system.count;
-	node->req = system.req;
 	node->stageidx = system.stageidx;
 	node->next = NULL;
 	

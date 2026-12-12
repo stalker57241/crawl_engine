@@ -7,7 +7,7 @@
 #define INTERNAL_FLAGS_COUNT 1u
 #define INTERNAL_FLAGS_OFFSET 24u
 
-#define SCREEN_BUFFER_INTERNAL_FLAGS ((1u << INTERNAL_FLAGS_COUNT) - 1u) << INTERNAL_FLAGS_COUNT
+#define SCREEN_BUFFER_INTERNAL_FLAGS ((1u << INTERNAL_FLAGS_COUNT) - 1u) << INTERNAL_FLAGS_OFFSET
 
 typedef unsigned int bitfield_t;
 
@@ -20,12 +20,12 @@ enum SBMode {
 
 struct ScreenBuffer {
 	void* buffer;
-	struct Point position, size;
+	struct Point size;
 	cwindow_t window;
 	bitfield_t flags;
 };
 
-struct ScreenBuffer* spawnScreenBuffer( cwindow_t window, struct Point size, struct Point position, int flags );
+struct ScreenBuffer* spawnScreenBuffer( cwindow_t window, struct Point size, int flags );
 void dropScreenBuffer( struct ScreenBuffer* buffer );
 
 void sbSwap(struct ScreenBuffer* buffer);

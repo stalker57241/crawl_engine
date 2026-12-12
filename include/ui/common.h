@@ -32,6 +32,8 @@ int uiInit ( void );
 void uiTerminate ( void );
 void uiClearWindows( void );
 
-int uiNewWindow(cwindow_t* out, cwindow_t parent, int w, int h, int ox, int oy);
-void uiRefresh( cwindow_t window );
+int uiNewWindow ( cwindow_t* out, cwindow_t parent, int w, int h, int ox, int oy );
+void uiWindowResize ( cwindow_t window, int w, int h, int ox, int oy );
+
+void uiRefresh ( cwindow_t window );
 #endif /* CRAWL_ENGINE_UI_H */

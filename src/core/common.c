@@ -18,13 +18,12 @@ extern int preinit ( int argc, const char* const argv[] );
 
 extern void renderWait ( void );
 
-static FILE* logger = NULL;
-
 static struct {
 	bool working:1;
 	updatecb update;
 	inputcb input;
 	drawcb draw;
+	resizecb resize;
 	terminatecb terminate;
 
 	struct Payload payload;
@@ -35,18 +34,6 @@ static struct {
 bool isWorking ( void ) {
 	return state.working;
 }
-updatecb getUpdate( void ) {
-	return state.update;
-}
-inputcb getInput( void ) {
-	return state.input;
-}
-drawcb getDraw ( void ) {
-	return state.draw;
-}
-terminatecb getTerminate ( void ) {
-	return state.terminate;
-}
 
 int engineInit ( const char* logfile ) {
 	if (loggerInit( logfile ) != 0) return -1;
@@ -56,7 +43,9 @@ int engineInit ( const char* logfile ) {
 	elog("[ENGINE] ecs::init\n");
 	state.draw = NULL;
 	state.input = NULL;
+	state.resize = NULL;
 	state.update = NULL;
+	state.terminate = NULL;
 	state.working = true;
 	state.nextScene = NULL;
 
@@ -92,6 +81,9 @@ void engineSetDraw ( void (*handler)( struct Payload* ) ) {
 	state.draw = handler;
 }
 
+void engineSetResize ( void (*handler)( struct Payload* ) ) {
+	state.resize = handler;
+}
 void engineSetTerminate ( void (*handler)( struct Payload* ) ) {
 	state.terminate = handler;
 }
@@ -103,6 +95,7 @@ static void loadScene( void ) {
 	engineSetDraw(scene->draw);
 	engineSetUpdate(scene->update);
 	engineSetInput(scene->input);
+	engineSetResize(scene->resize);
 	engineSetTerminate(scene->terminate);
 	if (scene->init) scene->init(&state.payload);
 	elog("[CORE] ::loadScene\n");
@@ -135,10 +128,10 @@ static int pollKey(void) {
 	case KEY_RIGHT:		return CRAWL_KEY_RIGHT;
 	case KEY_ENTER:
 	case '\r':
-	case '\n':		return CRAWL_KEY_ENTER;
+	case '\n':			return CRAWL_KEY_ENTER;
 	case KEY_BACKSPACE:
 	case 127:
-	case '\b':		return CRAWL_KEY_BACKSPACE;
+	case '\b':			return CRAWL_KEY_BACKSPACE;
 	case KEY_RESIZE:	return CRAWL_KEY_RESIZE;
 	default:
 		if (ch >= ' ' && ch <= 126) return ch;
@@ -165,8 +158,10 @@ int main( int argc, const char* const argv[] ) {
 			state.nextScene = NULL;
 		}
 		while ((key = pollKey()) != CRAWL_KEY_NONE) {
-			if (key == KEY_RESIZE) {
+			if (key == CRAWL_KEY_RESIZE) {
 				renderGetSize ( &state.payload.width, &state.payload.height );
+				if (state.resize)
+					state.resize ( &state.payload );
 			}
 			else if (state.input) {
 				state.input ( key, &state.payload );

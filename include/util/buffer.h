@@ -1,16 +1,15 @@
 #ifndef ENGINE_CORE_BUFFER_H
 #define ENGINE_CORE_BUFFER_H
 
-#define __need_size_t
 #include <stddef.h>
-#include <stdbool.h>
 
-void* spawnBuffer(size_t length, size_t element_size);
-void dropBuffer(void* buffer);
-void bufferClear(void* buffer, size_t elemsize, size_t length, int def);
+typedef void* Buffer;
 
-bool isBuffer(void* buffer);
-void bufferSetValue(void* buffer, size_t elemsize, size_t offset, const void* value);
-int bufferGetValue(void* buffer, size_t elemsize, size_t offset, void* pvalue);
+Buffer spawnBuffer(size_t length, size_t element_size);
+void dropBuffer(Buffer buffer);
+void bufferClear(Buffer buffer, size_t elemsize, size_t length, unsigned char def);
+
+void bufferSetValue(Buffer buffer, size_t elemsize, size_t offset, const void* value);
+int bufferGetValue(Buffer buffer, size_t elemsize, size_t offset, void* pvalue);
 
 #endif /* ENGINE_CORE_BUFFER_H */

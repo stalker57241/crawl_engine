@@ -48,6 +48,7 @@ static struct ComponentNode* findComponent ( component_t component ) {
 }
 
 component_t componentRegister(struct ComponentMeta* meta) {
+	if (!meta || meta->size == 0) return 0;
 	struct ComponentNode* node = malloc(sizeof(struct ComponentNode));
 	if (!node) return 0;
 	node->size = meta->size;
@@ -58,13 +59,6 @@ component_t componentRegister(struct ComponentMeta* meta) {
 	return ++components.count;
 }
 
-void componentsClear( void ) {
-	for ( struct ComponentNode* node = components.root; node; ) {
-		struct ComponentNode* current = node;
-		node = node->next;
-		free(current);
-	}
-}
 int componentCreate(component_t component, void** pcomponent, void* payload) {
 	struct ComponentNode* node = findComponent(component);
 	if (!node || (!pcomponent && !node->create)) return -1;

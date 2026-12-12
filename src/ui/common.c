@@ -52,12 +52,16 @@ void uiClearWindows( void ) {
 		node = next;	
 	}
 	state.count = 0;
-	uiGrabRoot();
 }
+
 void uiTerminate ( void ) {
 	uiClearWindows();
 	elog("[UI] ::terminate\n");
 	return;
+}
+
+static WINDOW* makeWindow(WINDOW* parent, int w, int h, int ox, int oy) {
+	return derwin(parent, h, w, oy, ox);
 }
 
 int uiNewWindow(cwindow_t* out, cwindow_t parent, int w, int h, int ox, int oy) {
@@ -65,11 +69,14 @@ int uiNewWindow(cwindow_t* out, cwindow_t parent, int w, int h, int ox, int oy) 
 	struct WindowNode* parentnode = findWindow(parent);
 	if (!parentnode || !parentnode->window) return -1;
 	
-	WINDOW* win = derwin(parentnode->window, h, w, oy, ox);
+	WINDOW* win = makeWindow(parentnode->window, w, h, ox, oy);
 	if (!win) return -1;
 
 	struct WindowNode* node = malloc(sizeof(struct WindowNode));
-	if (!node) return -1;
+	if (!node) {
+		delwin(win);
+		return -1;
+	}
 	node->parent = parentnode;
 	node->window = win;
 	node->next = state.root;
@@ -79,6 +86,15 @@ int uiNewWindow(cwindow_t* out, cwindow_t parent, int w, int h, int ox, int oy) 
 	if (out) *out = state.count;
 	state.count++;
 	return 0;
+}
+
+void uiWindowResize(cwindow_t window, int w, int h, int ox, int oy) {
+	struct WindowNode* node = findWindow(window);
+	if (!node) return;
+	if (!node->parent) return;
+	
+	delwin(node->window);
+	node->window = makeWindow(node->parent->window, w, h, ox, oy);
 }
 
 void uiRefresh(cwindow_t window) {

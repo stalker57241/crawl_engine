@@ -3,20 +3,20 @@
 #include <string.h>
 
 
-struct Stack* spawnStack( size_t elemsz, void (*freeelem)(void* payload) ) {
+struct Stack* spawnStack( size_t elemsz, void (*ondestroyelemcb)(void* payload) ) {
 	struct Stack* stack = malloc(sizeof(struct Stack));
 	if (!stack) return NULL;
 	stack->count = 0;
 	stack->size = elemsz;
 	stack->root = NULL;
-	stack->free = freeelem;
+	stack->ondestroyelemcb = ondestroyelemcb;
 	return stack;
 }
 void dropStack( struct Stack* stack ) {
 	for ( struct StackNode* node = stack->root; node; ) {
 		struct StackNode* current = node;
 		node = node->next;
-		if (stack->free) stack->free(current->payload);
+		if (stack->ondestroyelemcb) stack->ondestroyelemcb(current->payload);
 		free(current->payload);
 		free(current);
 	}
@@ -67,4 +67,5 @@ void stackFree (struct Stack* stack, size_t index) {
 	struct StackNode* node = getNode(stack, index);
 	if (!node) return;
 	free(node->payload);
+	node->payload = NULL;
 }

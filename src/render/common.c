@@ -41,12 +41,19 @@ void renderTerminate ( void ) {
 	return;
 }
 
+void renderResize ( void ) {
+	if (state.root == NULL) return;
+	getmaxyx(state.root, state.height, state.width);
+	werase(state.root);
+}
+
 void renderPoint( unsigned short x, unsigned short y, char c ) {
 	mvwaddch( state.root, y, x, c );
 }
 
 void renderClear ( void ) {
 	if (state.root == NULL) return;
+	werase( state.root );
 	wnoutrefresh ( state.root );
 }
 
@@ -60,7 +67,6 @@ void renderRedraw( void ) {
 	doupdate();
 }
 
-
 void renderWait ( void ) {
 	napms ( state.interval );
 }
@@ -69,6 +75,7 @@ void renderCursor (unsigned short x, unsigned short y) {
 	state.cy = CLAMP(y, 0, state.height);
 }
 void renderGetSize ( unsigned short * pw, unsigned short * ph ) {
+	renderResize();
 	if (pw) *pw = state.width;
 	if (ph) *ph = state.height;
 }

@@ -13,10 +13,10 @@ struct Stack {
 	struct StackNode* root;
 	size_t count;
 	size_t size;
-	void (*free)(void* payload);
+	void (*ondestroyelemcb)(void* payload);
 };
 
-struct Stack* spawnStack( size_t elemsz, void (*free)(void* payload) );
+struct Stack* spawnStack( size_t elemsz, void (*ondestroyelemcb)(void* payload) );
 void dropStack( struct Stack* );
 size_t stackPush (struct Stack* stack, void* payload);
 void stackFree (struct Stack* stack, size_t index);

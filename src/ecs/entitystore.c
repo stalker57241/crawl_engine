@@ -23,10 +23,10 @@ struct Store {
 	struct Entity** entities;
 };
 
-struct Stores {
+static struct Stores {
 	store_t count;
 	struct Store* root;
-} stores;
+} stores = { 0, NULL };
 
 static struct Store* getStore ( store_t index ) {
 	if (index == NULL_STORE || index > stores.count) return NULL;
