@@ -52,6 +52,7 @@ void uiClearWindows( void ) {
 		node = next;	
 	}
 	state.count = 0;
+	uiGrabRoot();
 }
 
 void uiTerminate ( void ) {
