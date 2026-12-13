@@ -1,7 +1,7 @@
 #include <stddef.h>
-#include "ecs/component.h"
 #include <stdlib.h>
 
+#include "crawlengine/ecs/component.h"
 
 struct ComponentNode {
 	struct ComponentNode* next;

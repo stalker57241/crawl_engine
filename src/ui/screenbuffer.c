@@ -1,8 +1,8 @@
-#include "util/buffer.h"
-#include "util/logger.h"
+#include "crawlengine/util/buffer.h"
+#include "crawlengine/util/logger.h"
 
-#include "ui/common.h"
-#include "ui/screenbuffer.h"
+#include "crawlengine/ui/common.h"
+#include "crawlengine/ui/screenbuffer.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>

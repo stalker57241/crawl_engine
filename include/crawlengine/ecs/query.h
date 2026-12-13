@@ -1,7 +1,7 @@
 #ifndef CRAWL_ENGINE_ECS_QUERY_H
 #define CRAWL_ENGINE_ECS_QUERY_H
 
-#include "ecs/entitystore.h"
+#include "crawlengine/ecs/entitystore.h"
 #include <stdbool.h>
 
 #define QUERY_MAX_COMPONENTS 16

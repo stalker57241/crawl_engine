@@ -1,6 +1,8 @@
 #ifndef CRAWL_ENGINE_RENDER_H
 #define CRAWL_ENGINE_RENDER_H
 
+#include <ncurses.h>
+
 int renderInit ( void );
 void renderTerminate ( void );
 

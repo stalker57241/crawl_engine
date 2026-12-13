@@ -1,12 +1,12 @@
-#include "util/logger.h"
+#include "crawlengine/util/logger.h"
 
 #include <ncurses.h>
 #include <stdlib.h>
 
 
-#include "core/common.h"
-#include "ui/common.h"
-#include "render/common.h"
+#include "crawlengine/core/common.h"
+#include "crawlengine/ui/common.h"
+#include "crawlengine/render/common.h"
 #include "ui.h"
 
 

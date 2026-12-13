@@ -1,6 +1,7 @@
-#include "util/stack.h"
 #include <stdlib.h>
 #include <string.h>
+
+#include "crawlengine/util/stack.h"
 
 
 struct Stack* spawnStack( size_t elemsz, void (*ondestroyelemcb)(void* payload) ) {

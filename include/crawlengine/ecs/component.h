@@ -2,7 +2,7 @@
 #define CRAWL_ENGINE_COMPONENT_H
 
 #include <stddef.h>
-#include "ecs/ref.h"
+#include "crawlengine/ecs/ref.h"
 
 #define NULL_COMPONENT ((component_t) 0)
 

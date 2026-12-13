@@ -1,6 +1,7 @@
 #include <stdlib.h>
-#include "ecs/system.h"
-#include "ecs/query.h"
+
+#include "crawlengine/ecs/system.h"
+#include "crawlengine/ecs/query.h"
 
 typedef unsigned long system_t;
 

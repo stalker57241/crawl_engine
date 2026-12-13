@@ -64,11 +64,11 @@ target_link_libraries(${PROJECT_NAME}
 	PUBLIC ${PROJECT_NAME}::util)
 target_include_directories(${PROJECT_NAME}
 	INTERFACE 
-		$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/core>
-		$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include/core>
+		$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/crawlengine/core>
+		$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include/crawlengine/core>
 	PUBLIC 
-		$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
-		$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+		$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/crawlengine>
+		$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include/crawlengine>
 )
 	
 target_compile_definitions(render PRIVATE ENGINE)

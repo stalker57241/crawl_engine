@@ -30,6 +30,15 @@ cmake --build .
 
 В результате будут собраны статические библиотеки `libcrawlengine.a`, `libecs.a`, `librender.a`, `libui.a` и `libutil.a`.
 
+### Установка
+
+```bash
+mkdir build
+cmake -B build
+cmake --build build
+sudo cmake --install build
+```
+
 ## Быстрый старт
 
 Движок берёт на себя инициализацию терминала, главный цикл и освобождение ресурсов, переопределяя стандартную точку входа `main` на `preinit` при подключении цели `crawlengine`.
@@ -37,7 +46,8 @@ cmake --build .
 ### Пример минимального приложения
 
 ```c
-#include "common.h" // подключается из include/core
+// подключается из include/crawlengine/core
+#include "common.h"
 #include "input.h"
 
 void on_input(int key, struct Payload* payload) {
@@ -70,6 +80,14 @@ add_executable(my_game main.c)
 target_link_libraries(my_game PRIVATE crawlengine)
 ```
 
+Если использован `cmake --install`
+
+```cmake
+find_package(crawlengine REQUIRED)
+add_executable(my_game main.c)
+target_link_libraries(my_game PRIVATE crawlengine::crawlengine)
+```
+
 ## Запуск и логирование
 
 По умолчанию движок записывает системные логи в файл `crawl.log`. Вы можете указать собственный путь через аргумент командной строки `--log`:
@@ -80,4 +98,4 @@ target_link_libraries(my_game PRIVATE crawlengine)
 
 # Титры
 
-Текст выше сгенерирован `ИИ`. Но не эта строчка. И сам движок тоже — я писал его неделю.
+Текст выше сгенерирован `ИИ`. Но не данная строчка. И не раздел [`Установка`](#Установка). И сам движок тоже - я писал его неделю.

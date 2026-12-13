@@ -1,7 +1,7 @@
 #ifndef CRAWL_ENGINE_ECS_SYSTEM_H
 #define CRAWL_ENGINE_ECS_SYSTEM_H
 
-#include "ecs/ref.h"
+#include "crawlengine/ecs/ref.h"
 
 typedef void (*system_fn)(ref_t entity, void** components, void* payload);
 

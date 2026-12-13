@@ -30,6 +30,17 @@ cmake --build .
 
 This builds the static libraries `libcrawlengine.a`, `libecs.a`, `librender.a`, `libui.a`, and `libutil.a`.
 
+### Installation
+
+```bash
+mkdir build
+cmake -B build
+cmake --build build
+sudo cmake --install build
+```
+
+Now `crawlengine` can be easily added to project using `find_package` and `target_link_libraries`
+
 ## Quick Start
 
 The engine handles terminal initialization, the main loop, and resource cleanup automatically. When linking against the `crawlengine` target, the standard `main` entry point is remapped to `preinit`.
@@ -37,7 +48,7 @@ The engine handles terminal initialization, the main loop, and resource cleanup 
 ### Minimal Example
 
 ```c
-// resolved from include/core
+// resolved from include/crawlengine/core
 #include "common.h" 
 #include "input.h"
 
@@ -65,10 +76,21 @@ int main(int argc, const char* const argv[]) {
 ### Integrating via CMake
 
 ```cmake
+# ...
 add_subdirectory(crawlengine)
 
-add_executable(my_game main.c)
-target_link_libraries(my_game PRIVATE crawlengine)
+add_executable(${PROJECT_NAME} main.c)
+target_link_libraries(${PROJECT_NAME} PRIVATE crawlengine)
+```
+
+If you [installed](#installation) it:
+
+```cmake
+# ...
+find_package(crawlengine REQUIRED)
+
+add_executable(${PROJECT_NAME} main.c)
+target_link_libraries(${PROJECT_NAME} PRIVATE crawlengine::crawlengine)
 ```
 
 ## Running & Logging
@@ -79,7 +101,6 @@ By default, the engine writes runtime logs to `crawl.log`. You can specify a cus
 build/game --log game_debug.log
 ```
 
-
 # Credits
 
-Text above generated with `AI`. Not this line. Also not engine, I written it myself.
+Text above generated with `AI`. Not this line. Also Not installation section. Not engine itself too, I written it myself.

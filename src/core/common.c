@@ -4,13 +4,13 @@
 #include <stdio.h>
 #include <ncurses.h>
 
-#include "util/logger.h"
-#include "ui/common.h"
-#include "render/common.h"
-#include "ecs/common.h"
+#include "crawlengine/util/logger.h"
+#include "crawlengine/ui/common.h"
+#include "crawlengine/render/common.h"
+#include "crawlengine/ecs/common.h"
 
-#include "core/input.h"
-#include "core/common.h"
+#include "crawlengine/core/input.h"
+#include "crawlengine/core/common.h"
 
 #include "core.h"
 

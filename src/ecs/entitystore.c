@@ -1,11 +1,11 @@
-#include "util/util.h"
-
-#include "ecs/entitystore.h"
-#include "ecs/component.h"
-#include "ecs/ref.h"
-#include "ecs/query.h"
-
 #include <stdlib.h>
+
+#include "crawlengine/util/util.h"
+
+#include "crawlengine/ecs/entitystore.h"
+#include "crawlengine/ecs/component.h"
+#include "crawlengine/ecs/ref.h"
+#include "crawlengine/ecs/query.h"
 
 #define COMPONENT_CAPACITY_STEP 32
 #define ENTITY_CAPACITY_STEP 256

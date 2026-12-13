@@ -1,7 +1,7 @@
-#include "ecs/entitystore.h"
-#include "ecs/component.h"
-#include "ecs/system.h"
-#include "ecs/common.h"
+#include "crawlengine/ecs/entitystore.h"
+#include "crawlengine/ecs/component.h"
+#include "crawlengine/ecs/system.h"
+#include "crawlengine/ecs/common.h"
 
 
 void ecsInit( void ) {

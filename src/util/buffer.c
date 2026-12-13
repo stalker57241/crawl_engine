@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include "util/buffer.h"
+#include "crawlengine/util/buffer.h"
 
 
 #define INDEX(buffer) ((char*) buffer)

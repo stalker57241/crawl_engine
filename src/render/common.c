@@ -1,8 +1,9 @@
-#include "util/util.h"
-#include "util/logger.h"
+#include "crawlengine/util/util.h"
+#include "crawlengine/util/logger.h"
+#include "crawlengine/render/common.h"
+#include "crawlengine/core/common.h"
+
 #include <ncurses.h>
-#include "render/common.h"
-#include "core/common.h"
 
 
 static struct {

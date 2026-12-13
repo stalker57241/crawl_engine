@@ -1,7 +1,7 @@
 #ifndef CRAWL_ENGINE_SCREENBUFFER_H
 #define CRAWL_ENGINE_SCREENBUFFER_H
 
-#include "ui/common.h"
+#include "crawlengine/ui/common.h"
 #include <stdbool.h>
 
 #define INTERNAL_FLAGS_COUNT 1u
