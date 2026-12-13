@@ -1,12 +1,12 @@
 # Maintainer: stalker57241 <stalker3204@gmail.com>
 pkgname=crawl_engine
-pkgver=v0.1.1
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Lightweight C terminal game engine with ECS"
 arch=('x86_64')
 url="https://github.com/stalker57241/crawl_engine"
 license=('MIT')
-source=("$pkgname-$pkgver.tar.gz::https://github.com/stalker57241/crawl_engine/archive/$pkgver.tar.gz")
+source=("$pkgname-$pkgver.tar.gz::https://github.com/stalker57241/crawl_engine/archive/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 
 build() {
