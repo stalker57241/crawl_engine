@@ -1,19 +1,29 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>crawl_engine</title>
+    <link href="code.css" rel="stylesheet">
 </head>
 <body>
     <h1>crawl_engine</h1>
-    <p>Терминальный игровой движок на C с ECS.</p>
-    <h2>Установка</h2>
-    <pre>
-[crawl_engine]
-SigLevel = Optional TrustAll
-Server = https://stalker57241.github.io/crawl_engine/x86_64
-    </pre>
-    <p>Затем: <code>sudo pacman -Sy crawl_engine</code></p>
-    <p><a href="https://github.com/stalker57241/crawl_engine">Исходники на GitHub</a></p>
+    <p>A lightweight C game engine for terminal games with ECS architecture.</p>
+
+    <h2>Installation</h2>
+    <p>Add the repository and import the signing key:</p>
+    <div class="copy-wrap">
+        <pre><code id="cmd-repo">sudo sh -c "$(curl -fsSL https://stalker57241.github.io/crawl_engine/scripts/add-repo.sh)"</code></pre>
+        <button class="copy-btn" data-target="cmd-repo" data-copied="Copied!">Copy</button>
+    </div>
+
+    <p>Install the package:</p>
+    <div class="copy-wrap">
+        <pre><code id="cmd-install">sudo pacman -S crawl_engine</code></pre>
+        <button class="copy-btn" data-target="cmd-install" data-copied="Copied!">Copy</button>
+    </div>
+
+    <p><a href="https://github.com/stalker57241/crawl_engine">Sources on GitHub</a></p>
+
+    <script src="copier.js" lang="js"></script>
 </body>
 </html>
