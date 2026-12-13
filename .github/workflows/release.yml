@@ -23,7 +23,7 @@ jobs:
         run: |
           useradd -m builder
           echo 'builder ALL=(ALL) NOPASSWD: ALL' >> /etc/sudoers
-          chown -R builder:builder "${{ github.workspace }}"
+          chown -R builder:builder "$GITHUB_WORKSPACE"
 
       - name: Install dependencies
         run: |
@@ -43,7 +43,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           su builder -c "
-            cd '${{ github.workspace }}'
+            cd '$GITHUB_WORKSPACE'
             rm -f *.pkg.tar.zst *.pkg.tar.zst.sig
             TAG='${TAG#v}'
             sed -i \"s/^pkgver=.*/pkgver=\$TAG/\" PKGBUILD
@@ -56,7 +56,7 @@ jobs:
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           su builder -c "
-            cd '${{ github.workspace }}'
+            cd '$GITHUB_WORKSPACE'
             PACKAGE=\$(ls *.pkg.tar.zst | head -1)
             gpg --batch --yes --pinentry-mode loopback \
               --passphrase '$GPG_PASSPHRASE' \
@@ -64,14 +64,14 @@ jobs:
           "
       - name: Clone gh-pages
         run: |
-          cd "${{ github.workspace }}"
+          cd "$GITHUB_WORKSPACE"
           git clone --branch gh-pages --depth 1 \
             "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages-tmp || true
 
       - name: Update repository database
         run: |
           su builder -c "
-            cd '${{ github.workspace }}'
+            cd '$GITHUB_WORKSPACE'
             mkdir -p repo/x86_64
             cp *.pkg.tar.zst repo/x86_64/
             cp *.pkg.tar.zst.sig repo/x86_64/
@@ -85,7 +85,7 @@ jobs:
 
       - name: Deploy to gh-pages
         run: |
-          cd "${{ github.workspace }}"
+          cd "$GITHUB_WORKSPACE"
           mkdir -p gh-pages-tmp/x86_64
           cp repo/x86_64/* gh-pages-tmp/x86_64/ 2>/dev/null || true
           
