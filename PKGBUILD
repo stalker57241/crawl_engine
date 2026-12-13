@@ -1,6 +1,6 @@
 # Maintainer: stalker57241 <stalker3204@gmail.com>
 pkgname=crawl_engine
-pkgver=0.1.0
+pkgver=v0.1.1
 pkgrel=1
 pkgdesc="Lightweight C terminal game engine with ECS"
 arch=('x86_64')
