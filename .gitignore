@@ -4,3 +4,7 @@ build/
 *.log
 *.tmp
 *.patch
+*.tar*
+*.gz*
+*.pkg*
+*.zst*

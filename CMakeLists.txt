@@ -22,6 +22,7 @@ target_include_directories(util PUBLIC
 	$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 add_library(${PROJECT_NAME}::util ALIAS util)
+set_target_properties(util PROPERTIES OUTPUT_NAME crawl_engine_util)
 #
 # UI
 #
@@ -30,6 +31,7 @@ add_library(ui src/ui/common.c
 	src/ui/screenbuffer.c)
 target_link_libraries(ui PRIVATE util render)
 add_library(${PROJECT_NAME}::ui ALIAS ui)
+set_target_properties(ui PROPERTIES OUTPUT_NAME crawl_engine_ui)
 
 #
 # RENDER
@@ -39,6 +41,7 @@ add_library(render src/render/common.c
 	src/render/camera.c)
 target_link_libraries(render ncurses util)
 add_library(${PROJECT_NAME}::render ALIAS render)
+set_target_properties(render PROPERTIES OUTPUT_NAME crawl_engine_render)
 
 #
 # ECS
@@ -50,6 +53,7 @@ add_library(ecs src/ecs/component.c
 	src/ecs/common.c)
 target_link_libraries(ecs util)
 add_library(${PROJECT_NAME}::ecs ALIAS ecs)
+set_target_properties(ecs PROPERTIES OUTPUT_NAME crawl_engine_ecs)
 
 #
 # crawlengine (CORE)
