@@ -1,0 +1,98 @@
+name: Release package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+      options: --user root
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare build user
+        run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' >> /etc/sudoers
+          chown -R builder:builder "${{ github.workspace }}"
+
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git cmake ncurses pacman-contrib gnupg
+
+      - name: Import GPG key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          su builder -c "
+            echo '$GPG_PRIVATE_KEY' | base64 -d | gpg --batch --import
+            echo 'allow-loopback-pinentry' > ~/.gnupg/gpg-agent.conf
+            gpg-connect-agent reloadagent /bye
+          "
+      - name: Build package
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          su builder -c "
+            cd '${{ github.workspace }}'
+            rm -f *.pkg.tar.zst *.pkg.tar.zst.sig
+            TAG='${TAG#v}'
+            sed -i \"s/^pkgver=.*/pkgver=\$TAG/\" PKGBUILD
+            updpkgsums
+            makepkg -sf --noconfirm
+          "
+
+      - name: Sign package
+        env:
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          su builder -c "
+            cd '${{ github.workspace }}'
+            PACKAGE=\$(ls *.pkg.tar.zst | head -1)
+            gpg --batch --yes --pinentry-mode loopback \
+              --passphrase '$GPG_PASSPHRASE' \
+              --detach-sign --output \"\${PACKAGE}.sig\" \"\$PACKAGE\"
+          "
+      - name: Clone gh-pages
+        run: |
+          cd "${{ github.workspace }}"
+          git clone --branch gh-pages --depth 1 \
+            "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages-tmp || true
+
+      - name: Update repository database
+        run: |
+          su builder -c "
+            cd '${{ github.workspace }}'
+            mkdir -p repo/x86_64
+            cp *.pkg.tar.zst repo/x86_64/
+            cp *.pkg.tar.zst.sig repo/x86_64/
+            if [ -d gh-pages-tmp/x86_64 ]; then
+              cp gh-pages-tmp/x86_64/crawl_engine.db.tar.gz repo/x86_64/ 2>/dev/null || true
+              cp gh-pages-tmp/x86_64/crawl_engine.files.tar.gz repo/x86_64/ 2>/dev/null || true
+            fi
+            cd repo/x86_64
+            repo-add --sign --key 310ED4DC57879D93 crawl_engine.db.tar.gz *.pkg.tar.zst
+          "
+
+      - name: Deploy to gh-pages
+        run: |
+          cd "${{ github.workspace }}"
+          mkdir -p gh-pages-tmp/x86_64
+          cp repo/x86_64/* gh-pages-tmp/x86_64/ 2>/dev/null || true
+          
+          cd gh-pages-tmp
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add x86_64/
+          git diff --staged --quiet && echo "No changes" && exit 0
+          git commit -m "chore: release ${{ github.ref_name }}"
+          git push
