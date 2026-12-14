@@ -10,7 +10,7 @@ API-documentation for [`crawlengine`](README.md).
 - [util](#Util)
 - [ECS](#ECS)
 
-**Gameloop**:
+**Pipeline**:
 
 - `engineInit`
   1. `loggerInit`
