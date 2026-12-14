@@ -8,21 +8,12 @@ struct Camera {
     long x, y;
     unsigned char z, depth;
 };
-int cameraSetup(struct Camera* cam,
-    unsigned int depth
-);
-int cameraMove(struct Camera* cam,
-    long x, long y, unsigned char z
-);
-int cameraCenterAt(struct Camera* cam,
-    long x, long y, unsigned char z,
-    short screenwidth, short screenheight
-);
 
-bool cameraContains(struct Camera* cam,
-    long x, long y, unsigned char z,
-    short screenwidth, short screenheight
-);
+int cameraSetup(struct Camera* cam, unsigned int depth);
+int cameraMove(struct Camera* cam, long x, long y, unsigned char z);
+int cameraCenterAt(struct Camera* cam, long x, long y, unsigned char z, short screenwidth, short screenheight);
+
+bool cameraContains(struct Camera* cam, long x, long y, unsigned char z, short screenwidth, short screenheight);
 
 static inline void cameraWorldToScreen(
     const struct Camera* cam,

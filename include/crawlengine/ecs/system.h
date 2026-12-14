@@ -5,9 +5,11 @@
 
 typedef void (*system_fn)(ref_t entity, void** components, void* payload);
 
+#define SYSTEM(stageidx, req, fn) {.stageidx = stageidx, .req = req, .count = (sizeof(req) / sizeof(req[0])), .fn = fn}
+
 struct System {
-	component_t* req;
 	int stageidx;
+	component_t* req;
 	component_t count;
 	system_fn fn;
 };
