@@ -71,8 +71,8 @@ target_include_directories(${PROJECT_NAME}
 		$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/crawlengine/core>
 		$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include/crawlengine/core>
 	PUBLIC 
-		$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/crawlengine>
-		$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include/crawlengine>
+		$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/>
+		$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include/>
 )
 	
 target_compile_definitions(render PRIVATE ENGINE)
