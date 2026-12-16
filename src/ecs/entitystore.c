@@ -1,5 +1,9 @@
+#include <stddef.h>
 #include <stdlib.h>
+#include <stdalign.h>
+#include <string.h>
 
+#include "crawlengine/util/buffer.h"
 #include "crawlengine/util/util.h"
 
 #include "crawlengine/ecs/entitystore.h"
@@ -7,300 +11,222 @@
 #include "crawlengine/ecs/ref.h"
 #include "crawlengine/ecs/query.h"
 
-#define COMPONENT_CAPACITY_STEP 32
-#define ENTITY_CAPACITY_STEP 256
-
-struct Entity {
-	component_t component_count;
-	component_t component_capacity;
-	void** components;
-};
+#define COMPONENT_ALIGNMENT alignof(max_align_t)
+#define ALIGN_UP(size, align) (((size) + ((align) - 1)) & ~((size_t)((align) - 1)))
 
 struct Store {
-	struct Store* next;
-	entity_t count;
-	entity_t capacity;
-	struct Entity** entities;
+	Buffer			compexistsbuffer;
+	component_t 	component_count;
+	component_t 	*component_types;
+	entity_t 		last_entity;
+	size_t 			entity_capacity;
+	size_t 			entity_stride;
+	size_t*	 		offsets;
+	unsigned char	*entities;
 };
 
-static struct Stores {
-	store_t count;
-	struct Store* root;
-} stores = { 0, NULL };
+static struct {
+	struct Store stores[STORE_MAX];
+	store_t store_count;
+} state = { 0, 0 };
 
-static struct Store* getStore ( store_t index ) {
-	if (index == NULL_STORE || index > stores.count) return NULL;
+static void bufferSetIdx(Buffer buffer, size_t idx, int value) {
+	size_t globalidx = idx >> 3;
+	size_t subidx = idx & 0b111u;
+	unsigned char elem = 0;
+	bufferGetValue(buffer, 1u, globalidx, &elem);
+	if (value) elem |= (1u << subidx);
+	else elem &= ~(1u << subidx);
+	bufferSetValue(buffer, 1u, globalidx, &elem);
+}
+
+static int bufferGetIdx(Buffer buffer, size_t idx) {
+	size_t globalidx = idx >> 3u;
+	size_t subidx = idx & 0b111u;
+	unsigned char elem = 0;
 	
-	int i = stores.count;
-	for (struct Store* node = stores.root; node; node = node->next) {
-		if (i == index) return node;
-		i--;
+	bufferGetValue(buffer, 1u, globalidx, &elem);
+	return (elem & (1u << subidx)) != 0;
+}
+
+static component_t storeGetComponentIndex(struct Store* store, component_t component) {
+	for (component_t i = 0; i < store->component_count; i++) {
+		if (store->component_types[i] == component) return i;
 	}
-	return NULL;
+	return -1;
 }
-static struct Entity* getEntity ( store_t store, entity_t entity ) {
-	if (entity == NULL_ENTITY) return NULL;
-
-	struct Store* storenode = getStore(store);
-	if (!storenode || entity > storenode->count) return NULL;
-
-	return storenode->entities[entity - 1];
+static inline void* storeGetComponentPtr(struct Store* store, entity_t entity, component_t local_idx) {
+	return store->entities + (entity - 1) * store->entity_stride + store->offsets[local_idx];
 }
-static void* getComponent ( ref_t refcomponent ) {
-	if (refcomponent.component == NULL_COMPONENT) return NULL;
-
-	struct Entity* entity = getEntity(refcomponent.store, refcomponent.entity);
-
-	if (!entity) return NULL;
-	if (refcomponent.component > entity->component_count) return NULL;
-
-	return entity->components[refcomponent.component - 1];
-}
-static entity_t findFreeEntity ( struct Store* store ) {
-	if (!store) return 0;
-
-	for (entity_t i = 0; i < store->count; i++) {
-		if (store->entities[i] == NULL) return i + 1;
-	}
-	return 0;
-}
-
-void ecsEntityInit ( void ) {
-	stores = (struct Stores) {
-		.count = NULL_STORE,
-		.root = NULL
-	};
-}
-static void storeDestroy ( struct Store* store ) {
-	if (!store) return;
-	
-	for (entity_t idx = 0; idx < store->count; idx++) {
-		struct Entity* entity = store->entities[idx];
-		if (!entity) continue;
-		for (component_t c = 0; c < entity->component_count; c++) {
-			if (entity->components[c] != NULL) componentDestroy(
-				c + 1,
-				entity->components[c],
-				NULL
-			);
-			
-		}
-		free(entity->components);
-		free(entity);
-	}
-	free(store->entities);
-	free(store);
-}
-void ecsEntityShutdown ( void ) {
-	int i = 0;
-	for (struct Store* store = stores.root; store && i < stores.count; i++) {
-		struct Store* next = store->next;
-		storeDestroy(store);
-		store = next;
-	}
-	stores.root = NULL;
-	stores.count = NULL_STORE;
-}
-store_t storeInit ( void ) {
-	struct Store* store = calloc(1, sizeof(struct Store));
-	if( !store ) return NULL_STORE;
-	store->capacity = ENTITY_CAPACITY_STEP;
-	store->entities = calloc(store->capacity, sizeof(struct Entity*));
-	if (!store->entities) {
-		free(store);
-		return NULL_STORE;
-	}
-	store->next = stores.root;
-	stores.root = store;
-	return ++stores.count;
-}
-
-ref_t spawnEntity ( store_t storeid ) {
-	struct Store* store = getStore(storeid);
-	if (!store) return NULL_REF;
-
-	struct Entity* entity = malloc(sizeof(struct Entity));
-	if (!entity) return NULL_REF;
-	
-	entity->component_count = 0;
-	entity->component_capacity = COMPONENT_CAPACITY_STEP;
-	entity->components = calloc(entity->component_capacity, sizeof(void*));
-	
-	if (!entity->components){
-		free(entity);
+ref_t storeInit(struct StoreConfiguration config) {
+	if (state.store_count == STORE_MAX - 1) {
 		return NULL_REF;
 	}
+	const store_t refidx = state.store_count + 1;
 	
-	entity_t entid = findFreeEntity(store);
-	if (entid != 0) {
-		store->entities[entid - 1] = entity;
-		return (ref_t) {
-			.component = NULL_COMPONENT,
-			.entity = entid,
-			.store = storeid
-		};
+	struct Store* store = state.stores + refidx;
+
+	store->component_count = config.component_count;
+	store->last_entity = 0;
+	store->offsets = calloc(config.component_count, sizeof(size_t));
+	if (!store->offsets) {
+		return NULL_REF;
 	}
-
-	if (store->count >= store->capacity) {
-		entity_t newcap = store->capacity + ENTITY_CAPACITY_STEP;
-		struct Entity** newarr = realloc(store->entities, sizeof(struct Entity*) * newcap);
-		if (!newarr) {
-			free(entity->components);
-			free(entity);
-			return NULL_REF;
-		}
-		store->entities = newarr;
-		store->capacity = newcap;
+	size_t entity_size = 0;
+	for (size_t i = 0; i < config.component_count; i++) {
+		store->offsets[i] = entity_size;
+		entity_size += ALIGN_UP(componentGetSize(config.components[i]), COMPONENT_ALIGNMENT);
 	}
-	store->entities[store->count] = entity;
-	return (ref_t) {
-		.component = NULL_COMPONENT,
-		.entity = ++store->count,
-		.store = storeid
-	};
-}
-void destroyEntity ( ref_t refentity ) {
-	if (REF_IS_NULL(refentity) || refentity.entity == NULL_ENTITY) return;
-	struct Store* store = getStore(refentity.store);
-	if (!store || refentity.entity > store->count) return;
-
-	struct Entity* entity = store->entities[refentity.entity - 1];
-	if (!entity) return; // Already destroyed
-
-	// cleaning components
-	for (component_t i = 0; i < entity->component_count; i++) {
-		if (entity->components[i] != NULL) componentDestroy(
-			i + 1,
-			entity->components[i],
-			NULL
-		);
+	store->entity_stride = entity_size;
+	store->entity_capacity = config.entity_capacity;
+	store->entities = calloc(config.entity_capacity, entity_size);
+	if (!store->entities) {
+		free(store->offsets);
+		store->offsets = NULL;
+		return NULL_REF;
 	}
-	// freeing memory
-	free(entity->components);
-	free(entity);
-
-	// resetting pointer
-	store->entities[refentity.entity - 1] = NULL;
+	store->component_types = calloc(config.component_count, sizeof(component_t));
+	if (!store->component_types) {
+		free(store->offsets);
+		free(store->entities);
+		store->offsets = NULL;
+		store->entities = NULL;
+		return NULL_REF;
+	}
+	memcpy(store->component_types, config.components, sizeof(component_t) * config.component_count);
+	store->compexistsbuffer = spawnBuffer(((config.entity_capacity * config.component_count) + 7) >> 3, 1);
+	if (store->compexistsbuffer == NULL) {
+		free(store->offsets);
+		free(store->entities);
+		free(store->component_types);
+		store->offsets = NULL;
+		store->entities = NULL;
+		store->component_types = NULL;
+		return NULL_REF;
+	}
+	state.store_count = refidx;
+	return ( ref_t ) { refidx, 0, 0 };
 }
 
-int entityComponentAdd (ref_t entity, ref_t* refcomponent, component_t component, void* payload, bool override ) {
-	if (component == NULL_COMPONENT) return -1;
+void storeDestroy(ref_t ref) {
+	if (ref.store == NULL_STORE || ref.store > state.store_count) return;
+	struct Store* store = state.stores + ref.store;
+	for (entity_t entity = 1; entity <= store->last_entity; entity++) {
+		for (component_t component = 0; component < store->component_count; component++) {
+			size_t bitidx = (entity - 1) * store->component_count + component;
 
-	struct Entity* node = getEntity(entity.store, entity.entity);
-	if (!node) return -1;
-
-	if (component >= node->component_capacity) {
-		component_t oldcap = node->component_capacity;
-
-		int steps = (component - 1) / COMPONENT_CAPACITY_STEP + 1;
-		component_t newcap = steps * COMPONENT_CAPACITY_STEP;
-
-		void** newarr = realloc(node->components, newcap * sizeof(void*));
-		if (!newarr) return -1;
-
-		for (component_t i = oldcap; i < newcap; i++)
-			newarr[i] = NULL;
-
-		node->component_capacity = newcap;
-		node->components = newarr;
-	}
-
-	if (node->components[component - 1] != NULL) {
-		if (override) {
-			componentDestroy(component, node->components[component - 1], payload);
-		} else {
-			return -1; // Already created
+			if (bufferGetIdx(store->compexistsbuffer, bitidx)) {
+				void* mem = storeGetComponentPtr(store, entity, component);
+				componentDestroy(store->component_types[component], mem, NULL);
+			}
 		}
 	}
-	if (componentCreate(component, &node->components[component - 1], payload) != 0) return -1;
-	if (component > node->component_count) node->component_count = component;
-
-	if (refcomponent) {
-		*refcomponent = (ref_t) {
-			.store = entity.store,
-			.entity = entity.entity,
-			.component = component,
-		};
-	}
-	return 0;
+	dropBuffer(store->compexistsbuffer);
+	free(store->component_types);
+	free(store->offsets);
+	free(store->entities);
+	memset(store, 0, sizeof(*store));
 }
 
-int entityComponentRemove (ref_t refcomponent ) {
-	if (REF_IS_NULL(refcomponent) || refcomponent.component == NULL_COMPONENT) return -1;
+ref_t spawnEntity(ref_t ref) {
+	if (ref.store == NULL_STORE || ref.store > state.store_count) return NULL_REF;
 
-	struct Entity* entity = getEntity(refcomponent.store, refcomponent.entity);
-	if (!entity || refcomponent.component > entity->component_count) return -1;
+	struct Store* store = state.stores + ref.store;
+
+	if (store->last_entity >= store->entity_capacity) return NULL_REF;
 	
-	void* component = entity->components[refcomponent.component - 1];
-	if (!component) return -1;
+	ref.entity = ++store->last_entity;
+	ref.component = 0;
+	return ref;
+}
+ref_t entityAddComponent(ref_t ref, component_t component, void* payload) {
+	if (ref.store == NULL_STORE || ref.store > state.store_count || ref.entity == NULL_ENTITY) return NULL_REF;
+	struct Store* store = state.stores + ref.store;
+	if (ref.entity > store->last_entity) {
+		return NULL_REF;
+	}
 
-	if (componentDestroy(refcomponent.component, component, NULL) != 0) return -1;
+	component_t index = storeGetComponentIndex(store, component);
+	if (index == (component_t)-1) {
+		return NULL_REF;
+	}
 
-	entity->components[refcomponent.component - 1] = NULL;
-	return 0;
+	unsigned char* mem = storeGetComponentPtr(store, ref.entity, index);
+	componentCreate(component, mem, payload);
+
+	ref.component = component;
+	size_t bitidx = (ref.entity - 1) * store->component_count + index;
+	if (bufferGetIdx(store->compexistsbuffer, bitidx)) {
+		return NULL_REF;
+	}
+	bufferSetIdx(store->compexistsbuffer, bitidx, 1);
+	return ref;
 }
 
-int entityComponentGet (ref_t refcomponent, void** pcomponent ) {
-	void* component = getComponent(refcomponent);
-	if (!component) return -1;
+void entityRemoveComponent(ref_t ref, void* payload) {
+	if (ref.store == NULL_STORE || ref.store > state.store_count || ref.entity == NULL_ENTITY) return;
+	struct Store* store = state.stores + ref.store;
+	if (ref.entity > store->last_entity) return;
 
-	if (pcomponent) *pcomponent = component;
-
-	return 0;
+	component_t index = storeGetComponentIndex(store, ref.component);
+	if (index == (component_t)-1) return;
+	
+	unsigned char* mem = storeGetComponentPtr(store, ref.entity, index);
+	size_t bitidx = (ref.entity - 1) * store->component_count + index;
+	if (!bufferGetIdx(store->compexistsbuffer, bitidx)) return;
+	bufferSetIdx(store->compexistsbuffer, bitidx, 0);
+	componentDestroy(ref.component, mem, payload);
 }
-
-struct Query queryCreate ( store_t store, component_t count, const component_t* components) {
+struct Query queryCreate(store_t s, component_t count, const component_t* components) {
 	struct Query q = {
-		.store = store,
+		.store = s,
 		.current_index = 0,
-		.count = CLAMP(count, 0, QUERY_MAX_COMPONENTS),
+		.count = CLAMP(count, 1, QUERY_MAX_COMPONENTS),
 	};
-	if (components) {
-		for (component_t i = 0; i < q.count; i++) {
-			q.components[i] = components[i];
-		}
-	} else {
-		q.count = 0;
-	}
+	mempcpy(q.components, components, CLAMP(count, 1, QUERY_MAX_COMPONENTS) * sizeof(component_t));
 	return q;
 }
+bool queryNext(struct Query* q, ref_t* ent, void** components) {
+	if (!q || q->store == NULL_STORE || q->store > state.store_count) return false;
+	struct Store* store = state.stores + q->store;
+	if (!store->entities || q->count == 0) return false;
+	component_t local_indices[QUERY_MAX_COMPONENTS];
+	for (component_t i = 0; i < q->count; i++) {
+		local_indices[i] = storeGetComponentIndex(store, q->components[i]);
+		if (local_indices[i] == (component_t)-1) {
+			q->current_index = store->last_entity;
+			return false;
+		}
+	}
 
-bool queryNext(struct Query* q, ref_t* outentity, void** components) {
-	if (!q) return false;
-	struct Store* store = getStore(q->store);
-	if (!store) return false;
-
-	while (q->current_index < store->count) {
-		entity_t idx = q->current_index++;
-		struct Entity* entity = store->entities[idx];
-		if(!entity) continue;
+	while (q->current_index < store->last_entity) {
+		entity_t entity = (entity_t)(q->current_index + 1);
+		size_t base_bit = (size_t)q->current_index * store->component_count;
+		q->current_index++;
 
 		bool match = true;
-		for (component_t c = 0; c < q->count; c++) {
-			component_t compid = q->components[c];
-			if (compid == NULL_COMPONENT ||
-				compid > entity->component_count ||
-				entity->components[compid - 1] == NULL
-			) {
+		for (component_t i = 0; i < q->count; i++) {
+			if (!bufferGetIdx(store->compexistsbuffer, base_bit + local_indices[i])) {
 				match = false;
 				break;
 			}
-			if (components) {
-				components[c] = entity->components[compid - 1];
-			}
 		}
+
 		if (match) {
-			if (outentity) {
-				outentity->store = q->store;
-				outentity->entity = idx + 1;
-				outentity->component = NULL_COMPONENT;
+			if (ent) {
+				*ent = (ref_t){ .store = q->store, .entity = entity, .component = NULL_COMPONENT };
+			}
+			if (components) {
+				for (component_t i = 0; i < q->count; i++) {
+					components[i] = storeGetComponentPtr(store, entity, local_indices[i]);
+				}
 			}
 			return true;
 		}
 	}
+
 	return false;
 }
-
 void queryResetCursor(struct Query* q) {
-	q->current_index = 0;
+	if ( q ) q->current_index = 0;
 }
