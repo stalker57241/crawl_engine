@@ -18,7 +18,7 @@ struct ComponentMeta {
 void ecsComponentInit( void );
 void ecsComponentShutdown( void );
 
-component_t componentRegister(struct ComponentMeta* meta);
+component_t componentRegister(const struct ComponentMeta* meta);
 size_t componentGetSize(component_t component);
 int componentCreate(component_t component, void* mem, void* payload);
 int componentDestroy(component_t component, void* mem, void* payload);

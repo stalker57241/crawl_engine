@@ -29,7 +29,7 @@ void ecsComponentShutdown ( void ) {
 	componentsUnset();
 }
 
-component_t componentRegister(struct ComponentMeta* meta) {
+component_t componentRegister(const struct ComponentMeta* meta) {
 	if (!meta || meta->size == 0 || state.count >= COMPONENT_REGISTRY_CAPACITY) return 0;
 	struct ComponentData* node = state.components + (state.count++);
 	node->size = meta->size;
