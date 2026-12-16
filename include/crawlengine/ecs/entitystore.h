@@ -3,7 +3,9 @@
 
 #include "crawlengine/ecs/ref.h"
 #include <stdbool.h>
+#include <stddef.h>
 
+#define STORE_MAX 16
 
 #define NULL_ENTITY ((entity_t) 0)
 #define NULL_STORE ((store_t) 0)
@@ -11,13 +13,25 @@
 void ecsEntityInit ( void );
 void ecsEntityShutdown ( void );
 
-ref_t spawnEntity ( store_t );
-void destroyEntity ( ref_t );
+/*
+COMPONENTS [RENDER_PROPERTY; VELOCITY; COLLISION_PROPERTY ]
 
-int entityComponentAdd (ref_t refentity, ref_t* refcomponent, component_t, void*, bool );
-int entityComponentRemove (ref_t refcomponent );
-int entityComponentGet (ref_t refcomponent, void** pcomponent );
+[ENTITY_0] [RENDER_PROPERTY; VELOCITY; COLLISION_PROPERTY ]
+[ENTITY_1] [RENDER_PROPERTY; VELOCITY; COLLISION_PROPERTY ]
+ ^^^   ^^^   ^^^   ^^^   ^^^   ^^^   ^^^   ^^^   ^^^   ^^^ 
+ ...   ...   ...   ...   ...   ...   ...   ...   ...   ... 
+ vvv   vvv   vvv   vvv   vvv   vvv   vvv   vvv   vvv   vvv 
+[ENTITY_N] [RENDER_PROPERTY; VELOCITY; COLLISION_PROPERTY ]
 
-store_t storeInit ( void );
+*/
+struct StoreConfiguration {
+    component_t component_count;
+    component_t* components;
+    entity_t entity_capacity;
+};
+
+ref_t storeInit(struct StoreConfiguration);
+ref_t spawnEntity(ref_t store);
+ref_t entityAddComponent(ref_t ref, component_t component, void* payload);
 
 #endif /* CRAWL_ENGINE_ENTITY_STORE_H */

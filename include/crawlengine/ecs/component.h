@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include "crawlengine/ecs/ref.h"
 
+#define COMPONENT_REGISTRY_CAPACITY 64
+
 #define NULL_COMPONENT ((component_t) 0)
 
 struct ComponentMeta {
@@ -17,7 +19,8 @@ void ecsComponentInit( void );
 void ecsComponentShutdown( void );
 
 component_t componentRegister(struct ComponentMeta* meta);
-int componentCreate(component_t component, void** pcomponent, void* payload);
-int componentDestroy(component_t component, void* pcomponent, void* payload);
+size_t componentGetSize(component_t component);
+int componentCreate(component_t component, void* mem, void* payload);
+int componentDestroy(component_t component, void* mem, void* payload);
 
 #endif /* CRAWL_ENGINE_COMPONENT_H */
