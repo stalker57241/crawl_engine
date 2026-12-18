@@ -32,6 +32,7 @@ struct StoreConfiguration {
 
 ref_t storeInit(struct StoreConfiguration);
 ref_t spawnEntity(ref_t store);
-ref_t entityAddComponent(ref_t ref, component_t component, void* payload);
+ref_t entityAddComponent(ref_t ref, component_t component, const void* payload);
+void entityRemoveComponent(ref_t ref, const void* payload);
 
 #endif /* CRAWL_ENGINE_ENTITY_STORE_H */

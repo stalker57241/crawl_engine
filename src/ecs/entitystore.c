@@ -139,7 +139,7 @@ ref_t spawnEntity(ref_t ref) {
 	ref.component = 0;
 	return ref;
 }
-ref_t entityAddComponent(ref_t ref, component_t component, void* payload) {
+ref_t entityAddComponent(ref_t ref, component_t component, const void* payload) {
 	if (ref.store == NULL_STORE || ref.store > state.store_count || ref.entity == NULL_ENTITY) return NULL_REF;
 	struct Store* store = state.stores + ref.store;
 	if (ref.entity > store->last_entity) {
@@ -163,7 +163,7 @@ ref_t entityAddComponent(ref_t ref, component_t component, void* payload) {
 	return ref;
 }
 
-void entityRemoveComponent(ref_t ref, void* payload) {
+void entityRemoveComponent(ref_t ref, const void* payload) {
 	if (ref.store == NULL_STORE || ref.store > state.store_count || ref.entity == NULL_ENTITY) return;
 	struct Store* store = state.stores + ref.store;
 	if (ref.entity > store->last_entity) return;
