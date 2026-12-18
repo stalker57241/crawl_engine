@@ -20,7 +20,7 @@ void ecsComponentShutdown( void );
 
 component_t componentRegister(const struct ComponentMeta* meta);
 size_t componentGetSize(component_t component);
-int componentCreate(component_t component, void* mem, void* payload);
-int componentDestroy(component_t component, void* mem, void* payload);
+int componentCreate(component_t component, void* mem, const void* payload);
+int componentDestroy(component_t component, void* mem, const void* payload);
 
 #endif /* CRAWL_ENGINE_COMPONENT_H */

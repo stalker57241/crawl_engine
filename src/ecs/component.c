@@ -43,7 +43,7 @@ size_t componentGetSize(component_t component) {
 	return state.components[component - 1].size;
 }
 
-int componentCreate(component_t component, void* mem, void* payload) {
+int componentCreate(component_t component, void* mem, const void* payload) {
 	if (component == 0 || component > state.count || !mem) return -1;
 	struct ComponentData* node = state.components + component - 1;
 	if (node->create) node->create(mem, payload);
@@ -51,7 +51,7 @@ int componentCreate(component_t component, void* mem, void* payload) {
 }
 
 
-int componentDestroy(component_t component, void* mem, void* payload) {
+int componentDestroy(component_t component, void* mem, const void* payload) {
 	if (component == 0 || component > state.count || !mem) return -1;
 	struct ComponentData* node = state.components + component - 1;
 	if (node->destroy) node->destroy(mem, payload);
