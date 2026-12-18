@@ -31,6 +31,7 @@ struct StoreConfiguration {
 };
 
 ref_t storeInit(struct StoreConfiguration);
+void storeDestroy(ref_t ref);
 ref_t spawnEntity(ref_t store);
 ref_t entityAddComponent(ref_t ref, component_t component, const void* payload);
 void entityRemoveComponent(ref_t ref, const void* payload);

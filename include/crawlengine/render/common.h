@@ -12,8 +12,7 @@ void renderCursor ( unsigned short x, unsigned short y );
 
 void renderPoint ( unsigned short x, unsigned short y, char c );
 void renderClear ( void );
-void renderRefresh ( void );
-void renderRedraw( void );
+void renderRedraw ( void );
 
 /* INTERNAL */
 #ifdef ENGINE

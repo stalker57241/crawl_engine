@@ -1,8 +1,11 @@
+#define _POSIX_C_SOURCE 199309L
+
 #include <stddef.h>
 #include <string.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <ncurses.h>
+#include <time.h>
 
 #include "crawlengine/util/logger.h"
 #include "crawlengine/ui/common.h"
@@ -138,7 +141,11 @@ static int pollKey(void) {
 		return CRAWL_KEY_UNKNOWN;
 	}
 }
-
+static double getNowSeconds ( void ) {
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return (double) ts.tv_sec + (double) ts.tv_nsec * 1e-9;
+}
 int main( int argc, const char* const argv[] ) {
 	const char* loggerpath = catchLogger(argc, argv);
 	if (engineInit( loggerpath ? loggerpath : "crawl.log" ) != 0) {
@@ -150,8 +157,14 @@ int main( int argc, const char* const argv[] ) {
 		elog("[ENGINE] ::main -> Failed to preinit\n");
 		state.working = false;
 	}
+	double last_time = getNowSeconds();
 	int key;
 	while (state.working) {
+		double now = getNowSeconds();
+		state.payload.delta = MIN(now - last_time, 0.1);
+		last_time = now;
+		
+
 		if ( state.nextScene != NULL ) {
 			if ( state.terminate ) state.terminate ( &state.payload );
 			loadScene();
@@ -171,7 +184,6 @@ int main( int argc, const char* const argv[] ) {
 		if ( state.update ) state.update ( &state.payload );
 
 		renderClear ( );
-		renderRefresh ( );
 
 		if ( state.draw ) state.draw ( &state.payload );
 

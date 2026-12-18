@@ -26,6 +26,7 @@ int renderInit ( void ) {
 	noecho();
 	keypad(state.root, TRUE);
 	cbreak();
+	curs_set ( 0 );
 	scrollok(state.root, FALSE);
 	elog("[RENDER] ::init\n");
 	return 0;
@@ -44,8 +45,8 @@ void renderTerminate ( void ) {
 
 void renderResize ( void ) {
 	if (state.root == NULL) return;
-	getmaxyx(state.root, state.height, state.width);
-	werase(state.root);
+	getmaxyx ( state.root, state.height, state.width );
+	werase ( state.root );
 }
 
 void renderPoint( unsigned short x, unsigned short y, char c ) {
@@ -54,29 +55,27 @@ void renderPoint( unsigned short x, unsigned short y, char c ) {
 
 void renderClear ( void ) {
 	if (state.root == NULL) return;
-	werase( state.root );
-	wnoutrefresh ( state.root );
-}
-
-void renderRefresh ( void ) {
-	if (state.root == NULL) return;
-	wmove ( state.root, state.cy, state.cx );
+	werase ( state.root );
 }
 
 void renderRedraw( void ) {
 	if (state.root == NULL) return;
-	doupdate();
+	wnoutrefresh ( state.root );
+	touchwin ( state.root );
+	doupdate ( );
 }
 
 void renderWait ( void ) {
 	napms ( state.interval );
 }
 void renderCursor (unsigned short x, unsigned short y) {
-	state.cx = CLAMP(x, 0, state.width);
-	state.cy = CLAMP(y, 0, state.height);
+	if (state.width == 0 || state.height == 0) return;
+	state.cx = CLAMP(x, 0, state.width - 1);
+	state.cy = CLAMP(y, 0, state.height - 1);
 }
 void renderGetSize ( unsigned short * pw, unsigned short * ph ) {
-	renderResize();
+	if (state.root == NULL) return;
+	getmaxyx(state.root, state.height, state.width);
 	if (pw) *pw = state.width;
 	if (ph) *ph = state.height;
 }
