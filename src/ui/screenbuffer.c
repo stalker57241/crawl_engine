@@ -30,6 +30,7 @@ struct ScreenBuffer* spawnScreenBuffer( cwindow_t window, struct Point size, int
 }
 void sbClear ( struct ScreenBuffer* sb) {
 	bufferClear(sb->buffer, sizeof(char), (size_t) sb->size.x * (size_t) sb->size.y, ' ');
+	sb->flags |= SCREEN_BUFFER_INTERNAL_DIRTY;
 }
 
 void dropScreenBuffer ( struct ScreenBuffer* buffer ) {
