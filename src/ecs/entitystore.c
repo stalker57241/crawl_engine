@@ -183,7 +183,7 @@ struct Query queryCreate(store_t s, component_t count, const component_t* compon
 		.current_index = 0,
 		.count = CLAMP(count, 1, QUERY_MAX_COMPONENTS),
 	};
-	mempcpy(q.components, components, CLAMP(count, 1, QUERY_MAX_COMPONENTS) * sizeof(component_t));
+	memcpy(q.components, components, CLAMP(count, 1, QUERY_MAX_COMPONENTS) * sizeof(component_t));
 	return q;
 }
 bool queryNext(struct Query* q, ref_t* ent, void** components) {
